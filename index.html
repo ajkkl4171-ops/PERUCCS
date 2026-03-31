@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCS Marketplace | Sistema de Carga</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --card-bg: rgba(15, 17, 26, 0.95);
+            --accent-color: #00f2ff;
+            --secondary-color: #7000ff;
+            --profit-color: #00ff88;
+            --warning-color: #ff0055;
+            --text-color: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-image: radial-gradient(circle at center, #1a1b26 0%, #05060a 100%);
+        }
+
+        header { text-align: center; margin-bottom: 40px; }
+        h1 { font-family: 'Orbitron', sans-serif; color: var(--accent-color); text-shadow: 0 0 15px var(--accent-color); text-transform: uppercase; letter-spacing: 4px; margin: 5px 0; }
+        .subtitle { color: var(--secondary-color); font-weight: bold; letter-spacing: 2px; display: block; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .bank-name { font-size: 1.4rem; font-weight: bold; display: block; margin-bottom: 10px; color: #fff; border-bottom: 1px solid #222; padding-bottom: 10px; }
+
+        .buy-input {
+            width: 80%;
+            background: #000;
+            border: 1px solid #333;
+            color: var(--accent-color);
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 10px;
+        }
+
+        .profit-display {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px dashed var(--profit-color);
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .profit-display span { color: var(--profit-color); font-weight: bold; font-size: 1.2rem; }
+
+        .btn-buy {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* MODAL STYLES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: #111;
+            margin: 10% auto;
+            padding: 30px;
+            border: 1px solid var(--accent-color);
+            width: 90%;
+            max-width: 400px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.2);
+        }
+
+        .modal input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #000;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .copy-box {
+            background: #222;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #333;
+        }
+
+        .copy-btn {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .btn-confirm { background: var(--profit-color); color: #000; width: 100%; padding: 12px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px; font-family: 'Orbitron', sans-serif; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <span class="subtitle">SECURE TERMINAL PERÚ</span>
+        <h1>CCS AUTOMATED MARKET</h1>
+    </header>
+
+    <div class="container" id="bank-container"></div>
+
+    <div id="mainModal" class="modal">
+        <div class="modal-content">
+            <div id="step-register">
+                <h2 style="color: var(--accent-color)">REGISTRO REQUERIDO</h2>
+                <p>Ingresa tus datos para vincular la CCS</p>
+                <input type="email" id="regEmail" placeholder="Correo electrónico">
+                <input type="password" id="regPass" placeholder="Contraseña">
+                <button class="btn-confirm" onclick="showPayment()">CONTINUAR AL PAGO</button>
+            </div>
+
+            <div id="step-payment" class="hidden">
+                <h2 style="color: var(--profit-color)">MÉTODO DE PAGO</h2>
+                <p style="font-size: 0.9rem;">Realiza el Yape y envía el comprobante al correo indicado.</p>
+                
+                <label style="font-size: 0.7rem; color: #888;">NÚMERO YAPE (SEGUNDO SULLON)</label>
+                <div class="copy-box">
+                    <span id="yapeNum">995159247</span>
+                    <button class="copy-btn" onclick="copyText('yapeNum')">COPIAR</button>
+                </div>
+
+                <label style="font-size: 0.7rem; color: #888;">ENVIAR COMPROBANTE A:</label>
+                <div class="copy-box">
+                    <span id="mailData" style="font-size: 0.8rem;">LEY120KO@GMAIL.COM</span>
+                    <button class="copy-btn" onclick="copyText('mailData')">COPIAR</button>
+                </div>
+
+                <button class="btn-confirm" onclick="location.reload()">YA ENVIÉ MI PAGO</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bancos = ["BCP", "BBVA", "Interbank", "Scotiabank", "BanBif", "Pichincha", "Nación", "Mibanco", "Falabella", "Ripley", "Cencosud", "Alfin", "GNB", "Comercio", "Agrobanco"];
+        const multiplier = 1.428; 
+
+        const container = document.getElementById('bank-container');
+
+        bancos.forEach(nombre => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <span class="bank-name">${nombre}</span>
+                <label style="font-size: 0.8rem; color: #666;">INVERSIÓN (SOLES)</label><br>
+                <input type="number" class="buy-input" value="35" min="35" oninput="calculate(this)">
+                <div class="profit-display">
+                    <label style="font-size: 0.7rem; color: #888; display: block;">SALDO CCS ESTIMADO</label>
+                    <span class="usd-value">$ 50.00 USD</span>
+                </div>
+                <button class="btn-buy" onclick="openRegister()">OBTENER CCS</button>
+            `;
+            container.appendChild(card);
+        });
+
+        function calculate(input) {
+            const soles = parseFloat(input.value);
+            const display = input.parentElement.querySelector('.usd-value');
+            if (soles >= 35) {
+                display.innerText = `$ ${(soles * multiplier).toFixed(2)} USD`;
+            } else {
+                display.innerText = "$ 0.00 USD";
+            }
+        }
+
+        function openRegister() {
+            document.getElementById('mainModal').style.display = 'block';
+        }
+
+        function showPayment() {
+            const email = document.getElementById('regEmail').value;
+            const pass = document.getElementById('regPass').value;
+            if(email === "" || pass === "") {
+                alert("Completa todos los campos para continuar.");
+                return;
+            }
+            document.getElementById('step-register').classList.add('hidden');
+            document.getElementById('step-payment').classList.remove('hidden');
+        }
+
+        function copyText(id) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text);
+            alert("Copiado al portapapeles: " + text);
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('mainModal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+                document.getElementById('step-register').classList.remove('hidden');
+                document.getElementById('step-payment').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
